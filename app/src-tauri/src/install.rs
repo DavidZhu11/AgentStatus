@@ -351,26 +351,23 @@ fn remove_hooks(path: &Path) -> std::io::Result<()> {
     let Some(obj) = settings.as_object_mut() else {
         return Ok(());
     };
+    let Some(hooks) = obj.get_mut("hooks").and_then(|h| h.as_object_mut()) else {
+        return Ok(());
+    };
 
     let mut changed = false;
-    let mut hooks_empty = false;
-    if let Some(hooks) = obj.get_mut("hooks").and_then(|h| h.as_object_mut()) {
-        for list in hooks.values_mut() {
-            if let Some(arr) = list.as_array_mut() {
-                let before = arr.len();
-                arr.retain(|entry| !is_ours(entry));
-                changed |= arr.len() != before;
-            }
-        }
-        if changed {
-            hooks.retain(|_, list| list.as_array().is_none_or(|a| !a.is_empty()));
-            hooks_empty = hooks.is_empty();
+    for list in hooks.values_mut() {
+        if let Some(arr) = list.as_array_mut() {
+            let before = arr.len();
+            arr.retain(|entry| !is_ours(entry));
+            changed |= arr.len() != before;
         }
     }
     if !changed {
         return Ok(());
     }
-    if hooks_empty {
+    hooks.retain(|_, list| list.as_array().is_none_or(|a| !a.is_empty()));
+    if hooks.is_empty() {
         obj.remove("hooks");
     }
     std::fs::write(path, serde_json::to_string_pretty(&settings)? + "\n")
@@ -393,11 +390,11 @@ mod tests {
         p
     }
 
-    fn write(path: &PathBuf, text: &str) {
+    fn write(path: &Path, text: &str) {
         std::fs::write(path, text).unwrap();
     }
 
-    fn read(path: &PathBuf) -> String {
+    fn read(path: &Path) -> String {
         std::fs::read_to_string(path).unwrap()
     }
 
