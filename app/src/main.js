@@ -888,7 +888,7 @@ function renderCursorPip(lights) {
 }
 
 // Transparent margin (logical px) around the bar on Windows; see the DOMContentLoaded note.
-const WIN_MARGIN = 16;
+const WIN_MARGIN = 24;
 function winMargin() {
   return document.documentElement.classList.contains("windows") ? WIN_MARGIN : 0;
 }
