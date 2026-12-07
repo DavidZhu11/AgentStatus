@@ -2096,8 +2096,12 @@ fn app_version(app: tauri::AppHandle) -> String {
 /// It is a plain decorated window — deliberately not the `main` window's NSPanel
 /// (decision 008), which exists to float over other apps without taking focus. Settings
 /// wants the opposite: normal stacking, keyboard focus, and a title bar to close.
+///
+/// `async` on purpose: a synchronous command runs on the main thread on Windows, and
+/// building a window there waits on the main thread, so the webview never loads and the
+/// window stays blank (about:blank). Async commands run off it.
 #[tauri::command]
-fn open_settings(app: tauri::AppHandle) {
+async fn open_settings(app: tauri::AppHandle) {
     #[cfg(target_os = "macos")]
     cdbg("settings: open requested");
     if let Some(win) = app.get_webview_window(SETTINGS_ID) {
