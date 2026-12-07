@@ -887,6 +887,12 @@ function renderCursorPip(lights) {
   return false;
 }
 
+// Transparent margin (logical px) around the bar on Windows; see the DOMContentLoaded note.
+const WIN_MARGIN = 16;
+function winMargin() {
+  return document.documentElement.classList.contains("windows") ? WIN_MARGIN : 0;
+}
+
 // +BADGE_PAD so a subagent badge overflowing the last dot's corner isn't clipped.
 const BADGE_PAD = 6;
 
@@ -897,8 +903,8 @@ function contentSize() {
   const rect = document.getElementById("bar").getBoundingClientRect();
   if (!rect.width) return null; // pre-paint: measuring now would shrink to nothing
   return {
-    w: Math.max(MIN_W, Math.ceil(rect.width) + BADGE_PAD),
-    h: Math.max(MIN_H, Math.ceil(rect.height)),
+    w: Math.max(MIN_W, Math.ceil(rect.width) + BADGE_PAD + 2 * winMargin()),
+    h: Math.max(MIN_H, Math.ceil(rect.height) + 2 * winMargin()),
   };
 }
 
@@ -1244,6 +1250,11 @@ window.addEventListener("DOMContentLoaded", async () => {
   // below — so a failure here just leaves the macOS wording, never a broken bar.
   try {
     PLATFORM = await invoke("platform");
+    // Windows only: leave a transparent margin around the pill so its drop shadow and
+    // the lights' glow have room to render. The window is sized tight to the content, and
+    // unlike the macOS panel it clips anything that spills past its edge, which showed up
+    // as a faint rectangle around the bar.
+    if (PLATFORM === "windows") document.documentElement.classList.add("windows");
   } catch (_) {
     /* older backend without the command; treat as not-Windows */
   }

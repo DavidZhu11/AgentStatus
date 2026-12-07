@@ -321,3 +321,10 @@ body {
     opacity: 0.38;
   }
 }
+
+/* Windows: the window clips to its own rectangle, so the bar sits inside a transparent
+   margin (see WIN_MARGIN in main.js) that gives the shadow and light glow room. */
+html.windows #bar {
+  top: 16px;
+  left: 16px;
+}
